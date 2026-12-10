@@ -1,0 +1,37 @@
+
+name: VINEX Android Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract VINEX project
+        run: |
+          mkdir vinex-project
+          unzip -q VINEX_2_0_Professional_Project.zip -d vinex-project
+          ls -la vinex-project
+
+      - name: Install dependencies
+        working-directory: vinex-project
+        run: npm install
+
+      - name: Install EAS CLI
+        run: npm install -g eas-cli
+
+      - name: Build Android APK
+        working-directory: vinex-project
+        run: eas build --platform android --profile preview --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
